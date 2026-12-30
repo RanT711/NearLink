@@ -1,0 +1,18 @@
+# Local builds and tests
+*.exe
+*.dll
+*.test
+*.zip
+*.log
+*.part
+*.tmp
+/scrcpy-*/
+/dist/
+/tests/*.png
+/tests/tmp*/
+__pycache__/
+.venv/
+.env*
+.vscode/
+.idea/
+Thumbs.db

@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.syso binary
+# The embedded web resources must be identical to the shipped build.
+/web/* -text

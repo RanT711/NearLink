@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN" data-mode="__MODE__">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7f5"><title>近连 · NearLink</title>
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+<script defer src="nacl-fast.min.js"></script><script defer src="app.js"></script></head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><img src="logo.svg" width="38" height="38">近连 <small>NearLink</small></div>
+<nav><button id="deskTab" class="active"><i data-i="swap"></i>文件传输</button><button id="controlTab"><i data-i="monitor"></i>设备互控</button></nav>
+<div class="row tools"><span id="status" class="badge">正在连接</span><button class="icon" id="help" title="使用帮助" aria-label="使用帮助"><i data-i="help"></i></button><button class="icon" id="exit" title="退出近连" aria-label="退出近连"><i data-i="power"></i></button></div>
+</div></header>
+<main class="wrap">
+<div id="warning" hidden><span>手机正在控制电脑</span><span id="timer"></span><button id="stopControl">立即停止</button></div>
+<section id="welcome" hidden class="card centered"><img src="logo.svg" width="62"><h1 id="greet">连接这台电脑</h1><p id="hello"></p><div id="verify"></div><button class="primary" id="join">请求连接</button></section>
+<div class="grid" id="grid" hidden>
+<aside>
+<section class="card pairing">
+<div class="row spread"><h2 id="pairTitle">连接手机</h2><span class="tag" id="netTag"><i data-i="wifi"></i> 局域网</span></div>
+<div id="offline">
+<div class="switch modes"><button id="wifi" class="active">Wi-Fi / 热点</button><button id="usb">USB</button><button id="bt">蓝牙</button></div>
+<div id="wifiGuide">
+<svg viewBox="0 0 310 168" class="devices" fill="none" aria-hidden="true">
+<defs><linearGradient id="gl" x2="1" y2="1"><stop stop-color="#b9eed7"/><stop offset="1" stop-color="#78cfae"/></linearGradient><linearGradient id="gl2" x2=".4" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#eaf5ef"/></linearGradient></defs>
+<ellipse cx="154" cy="140" rx="119" ry="9" fill="#246451" opacity=".08"/>
+<circle cx="156" cy="84" r="68" stroke="#95cdb4" stroke-dasharray="3 6"/><circle cx="156" cy="84" r="82" stroke="#badfce"/>
+<g stroke="#164e44" stroke-linejoin="round" stroke-width="2.6"><rect x="43" y="43" width="154" height="93" rx="9" fill="url(#gl2)"/><rect x="50" y="50" width="140" height="77" rx="4" fill="url(#gl)" stroke="none"/><path d="M30 130h180l-7 9H39z" fill="#fafffc"/><path d="M103 130h32l-4 4h-24z" fill="#164e44" stroke-width="1"/>
+<rect x="211" y="27" width="61" height="113" rx="12" fill="#a9d6c3"/><rect x="207" y="27" width="61" height="113" rx="12" fill="url(#gl2)"/><rect x="212" y="32" width="51" height="101" rx="8" fill="url(#gl)" stroke="none"/><path d="M230 36h15M229 129h17" stroke-linecap="round"/>
+</g>
+<path d="M80 99c51-62 110 33 163-12" stroke="#147258" stroke-width="2.5" stroke-dasharray="5 5"/><circle cx="80" cy="99" r="5" fill="#15765b"/><circle cx="243" cy="87" r="5" fill="#15765b"/>
+<circle cx="169" cy="87" r="25" fill="#176951" stroke="#fff" stroke-width="3"/><path d="M158 82h21l-6-6m6 16h-21l6 6" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8"/>
+<path d="M62 12v15M54 20h16m213 74v14m-7-7h14" stroke="#68ad8e" stroke-width="2.4" stroke-linecap="round"/></svg>
+<p>手机和电脑连接同一 Wi-Fi，或让一台设备连接另一台的热点。</p>
+</div>
+<div id="usbGuide" hidden>
+<p>安卓打开 USB 调试，插入数据线并在手机授权。无需 Wi-Fi。</p>
+<div class="row"><select id="usbList" aria-label="USB 设备"><option value="">选择安卓手机</option></select><button id="usbScan">检测</button></div>
+<button id="direct" class="primary wide">安卓 USB 直连</button>
+<details><summary>iPhone 或安卓 USB 网络共享</summary><p>安卓打开 USB 网络共享。iPhone 打开个人热点，用数据线连接并信任电脑，Windows 需安装 Apple 设备或 iTunes。共享网络可能使用手机流量。</p></details>
+</div>
+<div id="btGuide" hidden>
+<p>① 配对手机。安卓开启蓝牙网络共享，iPhone 打开个人热点。</p>
+<button id="btSettings" class="wide">打开蓝牙和设备设置</button>
+<p>② 在 Windows 设备列表展开手机，加入个人区域网络 (PAN)，选择「接入点」，再刷新下方网络。</p>
+<button id="btFiles" class="link">仅传文件？打开系统蓝牙传输向导</button>
+<small>向导需对端支持蓝牙文件传输，iPhone 请使用 PAN。</small>
+</div>
+<div class="row spread gapTop"><label id="netLabel" for="netlist">本机网络</label><button class="link" id="refresh"><i data-i="refresh"></i>刷新</button></div>
+<select id="netlist"></select>
+<button class="primary wide" id="start"><i data-i="qr"></i>生成连接二维码</button>
+</div>
+<div id="online" hidden>
+<div id="waiting"><img id="qr" alt="使用手机浏览器扫码连接"><p id="scanGuide">用系统相机或浏览器扫码，也可以直接输入下方地址。</p><button id="address" class="wide"></button></div>
+<div id="connected" hidden><div class="avatar"><i data-i="phone"></i></div><strong id="peerName"></strong><p id="peerIP"></p><div id="pending"><p>核对手机上的 6 位数字</p><b id="code"></b><div class="row"><button id="deny">拒绝</button><button id="allow" class="primary">允许连接</button></div></div>
+<button id="detach" class="wide" hidden>断开手机</button></div>
+<button class="link" id="stop">关闭局域网连接</button>
+</div>
+</section>
+<section class="card folder"><button class="plain" id="folder"><i data-i="folder"></i><span>打开收件箱</span><i data-i="arrow"></i></button><p id="path"></p></section>
+</aside>
+<div id="transfer">
+<section class="card compose">
+<div class="row spread"><h2 id="sendTitle">发送到手机</h2><div class="switch"><button class="active" id="fileTab">文件</button><button id="textTab">文字</button></div></div>
+<input type="file" id="picker" hidden multiple>
+<button id="drop">
+<svg width="82" height="67" viewBox="0 0 82 67" fill="none" aria-hidden="true"><path d="M7 50L7 16Q7 11 12 11H31L39 17H67Q72 17 72 23V51Z" fill="#5db08b"/><rect x="18" y="9" width="43" height="46" rx="5" transform="rotate(-9 18 9)" fill="#fff" stroke="#a0d1bd" stroke-width="1.5"/><path d="M27 19l24-4m-23 10l21-3" stroke="#8dbba9" stroke-width="2.5" stroke-linecap="round"/><path d="M5 30Q4 26 10 26H73Q79 26 77 32L72 55Q71 60 65 60H15Q9 60 9 55Z" fill="#9adaba" stroke="#79c6a3"/><circle cx="61" cy="47" r="15" fill="#14694f" stroke="#fff" stroke-width="2.5"/><path d="M61 54V40m-6 6 6-6 6 6" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/></svg>
+<strong id="dropTitle">拖放文件至此，或<span>选择文件</span></strong><small id="dropSub">可一次发送多个文件</small></button>
+<div id="note" hidden><textarea placeholder="输入要发送的文字或链接…" maxlength="4000" id="content"></textarea><div class="row spread"><small id="count">0 / 4000</small><button id="send" class="primary"><i data-i="send"></i>发送文字</button></div></div>
+<div id="progress" hidden><div class="row spread"><span id="task"></span><button class="link" id="cancel">取消</button></div><progress max="100" value="0"></progress></div>
+</section>
+<section class="card history"><div class="row spread"><h2>本次传输 <small id="amount"></small></h2><div class="filters"><button class="active" id="all">全部</button><button id="in">收到</button><button id="out">发出</button></div></div><div id="items"></div></section>
+</div>
+<div id="controls" hidden>
+<section class="card" id="pcControl">
+<div class="row spread"><h2>手机控制电脑</h2><span class="tag">Android / iPhone</span></div>
+<p>允许手机查看主屏幕、移动鼠标、输入文字和使用快捷键。每次授权 10 分钟。</p>
+<button class="primary" id="grant">允许控制电脑</button><p id="grantSub"></p>
+</section>
+<section class="card" id="android">
+<div class="row spread"><h2>电脑控制安卓</h2><span class="tag">scrcpy</span></div>
+<p>可选用 USB 或无线调试。手机需要在开发者选项中开启对应调试并授权这台电脑。</p>
+<div class="row"><select id="devices" aria-label="安卓设备"><option value="">选择已授权的设备</option></select><button id="scan">检测设备</button></div>
+<div class="row gapTop"><button id="mirror" class="primary">打开投屏</button><button id="endMirror">停止投屏</button></div>
+<details><summary>无线配对与连接 · Android 11 及以上</summary>
+<p>① 两端连接同一 Wi-Fi。在手机「无线调试」中选「使用配对码配对设备」，填入弹窗中的地址和配对码。已配对可跳过。</p>
+<div class="row"><input id="pairAddr" placeholder="手机 IP:配对端口"><input id="pairCode" type="password" inputmode="numeric" maxlength="6" placeholder="配对码"><button id="pair">配对</button></div>
+<p>② 回到「无线调试」主页，输入主页上的 IP 地址和端口。此端口通常与上一步不同。</p>
+<div class="row"><input id="connectAddr" placeholder="手机 IP:连接端口"><button id="connect">连接投屏</button><button id="disconnect">断开</button></div>
+<p>结束后在手机关闭无线调试，必要时从已配对设备中忘记这台电脑。</p></details>
+<p id="androidInfo" role="status"></p>
+</section>
+<section class="card" id="project"><div class="row spread"><h2>控制手机展示</h2><span class="tag">Android / iPhone</span></div><p>在手机「设备互控」开启展示模式后，电脑可在手机网页上切换已发送的图片和文字。iPhone 仅支持网页内展示，不能接管 iOS 系统。</p>
+<div id="carousel" hidden><div class="row"><button id="prev">上一张</button><button class="primary" id="next">开始展示</button><button id="hide">结束</button></div><p id="slideName"></p></div></section>
+<section class="card" id="remote" hidden><div class="row spread"><h2>控制电脑</h2><button class="link" id="pause">暂停画面</button></div><p id="remoteInfo"></p>
+<div id="pad" hidden>
+<div id="screen"><img id="frame" alt="电脑主屏幕"><b id="cursor"></b></div>
+<div id="touch">滑动移动鼠标 · 轻点单击</div>
+<div class="keys" id="clicks"></div><div class="keys" id="keys"></div>
+<div class="row gapTop"><input id="type" placeholder="向当前光标位置输入…" maxlength="800"><button id="typeSend" class="primary">输入</button></div>
+</div></section>
+<section class="card" id="phoneProject" hidden><h2>手机展示</h2><p>开启后，电脑可以在此网页全屏展示和切换送来的图片或文字。请保持网页在前台。</p><button id="present">开启展示模式</button></section>
+</div>
+</div>
+<footer id="foot">文件只在本地网络传输 · 请使用可信 Wi-Fi 或个人热点</footer>
+</main>
+<div id="stage" hidden><img alt="展示图片" id="slide" hidden><div id="slideText"></div><button id="endStage">退出展示</button></div>
+<dialog id="dialog"><h2 id="dialogTitle"></h2><p id="dialogText"></p><div class="row"><button id="back">取消</button><button class="primary" id="ok">知道了</button></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

@@ -1,0 +1,30 @@
+近连 NearLink 1.0
+
+Android 支持通过独立的官方 scrcpy Windows x64 发行版提供。scrcpy 采用 Apache-2.0，授权文本在 scrcpy-win64-v5.2/LICENSE.txt。随上游发行包提供的 ADB、SDL、libusb、FFmpeg 等组件各自适用其许可。此包保留上游发行版文件。可在以下地址取得上游代码、构建脚本、许可和组件说明。
+
+https://github.com/Genymobile/scrcpy/releases/tag/v5.2
+https://github.com/Genymobile/scrcpy/tree/v5.2/app/deps
+https://github.com/Genymobile/scrcpy/blob/v5.2/doc/windows.md
+https://android.googlesource.com/platform/packages/modules/adb/
+https://www.libsdl.org/
+https://libusb.info/
+https://ffmpeg.org/legal.html
+
+官方压缩包 scrcpy-win64-v5.2.zip 的 SHA-256
+f5f70ed1f7fa09577f1b6d79743623bfd52f325c5e4d3c37eec6771d8234e0fa
+
+Windows 程序使用 Go 和下列开源模块。手机网页内嵌 TweetNaCl.js 1.0.3。相关许可证文本随附在 licenses 文件夹中。
+https://github.com/dchest/tweetnacl-js
+https://github.com/kbinani/screenshot
+https://github.com/lxn/win
+https://github.com/skip2/go-qrcode
+https://pkg.go.dev/golang.org/x/crypto
+https://pkg.go.dev/golang.org/x/image
+https://pkg.go.dev/golang.org/x/sys
+
+系统功能说明
+https://support.apple.com/en-us/120421
+https://support.apple.com/guide/iphone/iph45447ca6/ios
+https://developer.android.com/tools/adb
+https://support.google.com/android/answer/9059108
+https://support.microsoft.com/en-us/windows/hardware/bluetooth/connect-to-a-bluetooth-network-in-windows
