@@ -38,4 +38,12 @@
 | 授权边界、使用风险和问题报告 | [安全说明](SECURITY.md) |
 | scrcpy、ADB 和其他依赖 | [第三方说明](THIRD_PARTY.txt) · [依赖许可](licenses/) |
 
-[发行包](https://github.com/RanT711/NearLink/releases/latest)包含运行所需的安卓工具。GitHub 自动生成的源码压缩包用于开发，未包含这些工具。项目本身暂未指定开源许可证，第三方依赖各自适用其原有许可。
+[发行包](https://github.com/RanT711/NearLink/releases/latest)包含运行所需的安卓工具。GitHub 自动生成的源码压缩包用于开发，未包含这些工具。
+
+## 开源许可
+
+Copyright 2026 RanT711
+
+近连的原创代码、文档和界面资源（含 v1.0.0）采用 [Apache License 2.0](LICENSE)（SPDX 标识符 `Apache-2.0`）。你可以按许可条款使用、修改、分发和商用。再分发时请附上许可证，保留适用的声明，并在修改过的文件中注明变更。
+
+scrcpy、ADB、FFmpeg、TweetNaCl.js 和其他第三方组件沿用各自的许可。详见[第三方说明](THIRD_PARTY.txt)和[依赖许可](licenses/)。
