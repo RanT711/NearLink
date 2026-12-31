@@ -277,7 +277,7 @@ func (h *hub) handler(local bool, host string, subnet *net.IPNet) http.Handler {
 				}
 				if h.peer == nil && a.Op == "join" && len(a.Name) <= 80 {
 					switch a.Name {
-					case "Android 手机", "iPhone", "iPad":
+					case "Android 手机", "iPhone", "iPad", "HarmonyOS 设备":
 					default:
 						a.Name = "手机浏览器"
 					}

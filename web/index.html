@@ -37,10 +37,10 @@
 <p>安卓打开 USB 调试，插入数据线并在手机授权。无需 Wi-Fi。</p>
 <div class="row"><select id="usbList" aria-label="USB 设备"><option value="">选择安卓手机</option></select><button id="usbScan">检测</button></div>
 <button id="direct" class="primary wide">安卓 USB 直连</button>
-<details><summary>iPhone 或安卓 USB 网络共享</summary><p>安卓打开 USB 网络共享。iPhone 打开个人热点，用数据线连接并信任电脑，Windows 需安装 Apple 设备或 iTunes。共享网络可能使用手机流量。</p></details>
+<details><summary>手机 USB 网络共享</summary><p>安卓或支持 USB 网络共享的鸿蒙手机开启该功能。iPhone 打开个人热点，用数据线连接并信任电脑，Windows 需安装 Apple 设备或 iTunes。共享网络可能使用手机流量。</p></details>
 </div>
 <div id="btGuide" hidden>
-<p>① 配对手机。安卓开启蓝牙网络共享，iPhone 打开个人热点。</p>
+<p>① 配对手机。安卓或支持蓝牙网络共享的鸿蒙手机开启该功能，iPhone 打开个人热点。</p>
 <button id="btSettings" class="wide">打开蓝牙和设备设置</button>
 <p>② 在 Windows 设备列表展开手机，加入个人区域网络 (PAN)，选择「接入点」，再刷新下方网络。</p>
 <button id="btFiles" class="link">仅传文件？打开系统蓝牙传输向导</button>
@@ -73,7 +73,7 @@
 </div>
 <div id="controls" hidden>
 <section class="card" id="pcControl">
-<div class="row spread"><h2>手机控制电脑</h2><span class="tag">Android / iPhone</span></div>
+<div class="row spread"><h2>手机控制电脑</h2><span class="tag">鸿蒙 / 安卓 / iPhone</span></div>
 <p>允许手机查看主屏幕、移动鼠标、输入文字和使用快捷键。每次授权 10 分钟。</p>
 <button class="primary" id="grant">允许控制电脑</button><p id="grantSub"></p>
 </section>
@@ -90,7 +90,7 @@
 <p>结束后在手机关闭无线调试，必要时从已配对设备中忘记这台电脑。</p></details>
 <p id="androidInfo" role="status"></p>
 </section>
-<section class="card" id="project"><div class="row spread"><h2>控制手机展示</h2><span class="tag">Android / iPhone</span></div><p>在手机「设备互控」开启展示模式后，电脑可在手机网页上切换已发送的图片和文字。iPhone 仅支持网页内展示，不能接管 iOS 系统。</p>
+<section class="card" id="project"><div class="row spread"><h2>控制手机展示</h2><span class="tag">鸿蒙 / 安卓 / iPhone</span></div><p>在手机「设备互控」开启展示模式后，电脑可在手机网页上切换已发送的图片和文字。鸿蒙和 iPhone 仅支持近连内展示，无法操作其他应用。</p>
 <div id="carousel" hidden><div class="row"><button id="prev">上一张</button><button class="primary" id="next">开始展示</button><button id="hide">结束</button></div><p id="slideName"></p></div></section>
 <section class="card" id="remote" hidden><div class="row spread"><h2>控制电脑</h2><button class="link" id="pause">暂停画面</button></div><p id="remoteInfo"></p>
 <div id="pad" hidden>

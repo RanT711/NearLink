@@ -1,0 +1,16 @@
+const fs = require('fs'), path = require('path'), crypto = require('crypto')
+const read = file => fs.readFileSync(path.join(__dirname,file),'utf8').replace(/\r\n?/g,'\n')
+const web = file => read('../web/'+file)
+const scripts = [web('nacl-fast.min.js'), read('adapter.js'), web('app.js')]
+const hashes = scripts.map(s=>"'sha256-"+crypto.createHash('sha256').update(s).digest('base64')+"'").join(' ')
+const policy = "default-src 'none'; script-src "+hashes+"; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'"
+const logo='data:image/svg+xml;base64,'+Buffer.from(web('logo.svg')).toString('base64')
+const html = web('index.html')
+ .replace('<head>', '<head><meta http-equiv="Content-Security-Policy" content="'+policy+'">')
+ .replace(/<link rel="icon".*\n<script defer .*<\/head>/,()=>'<style>'+web('style.css')+'</style></head>')
+ .replaceAll('src="logo.svg"','src="'+logo+'"')
+ .replace('</body>',()=>scripts.map(s=>'<script>'+s+'</script>').join('\n')+'</body>')
+if(html.includes('<script defer')||html.includes('href="style.css"')) throw new Error('Check HTML entry')
+const folder=path.join(__dirname,'entry/src/main/resources/rawfile')
+fs.mkdirSync(folder,{recursive:true})
+fs.writeFileSync(path.join(folder,'index.html'),html)

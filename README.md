@@ -1,5 +1,9 @@
 # 近连 NearLink
 
+> **HarmonyOS 适配分支** · [鸿蒙使用、构建和验证说明](harmony/README.md) · [稳定版主分支](https://github.com/RanT711/NearLink/tree/main)
+>
+> 鸿蒙手机可先用系统浏览器扫码。独立应用已生成未签名 HAP，尚未进行真机安装验证。下方 v1.0.0 下载链接仍指向稳定版 Windows 程序。
+
 在手机和 Windows 电脑之间互传文件、发送文字、远程操作电脑。手机打开浏览器就能连接，不用注册账号。安卓还可以通过 USB 或无线调试在电脑上投屏并操作。
 
 **[下载 Windows x64 免安装包](https://github.com/RanT711/NearLink/releases/download/v1.0.0/NearLink-1.0-Windows-x64.zip)** · [版本与校验值](https://github.com/RanT711/NearLink/releases/tag/v1.0.0) · [使用指南](docs/guide.md) · [技术文档](docs/architecture.md)

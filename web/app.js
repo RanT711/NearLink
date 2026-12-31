@@ -1,6 +1,7 @@
 'use strict'
 const $=id=>document.getElementById(id), show=(id,yes=true)=>$(id).hidden=!yes, txt=(id,value)=>$(id).textContent=value
-const mode=document.documentElement.dataset.mode,pc=mode==='pc', side=pc?'pc':'mobile'
+const harmony=globalThis.NearHarmony
+const mode=harmony?harmony.key:document.documentElement.dataset.mode,pc=mode==='pc', side=pc?'pc':'mobile'
 const paths={
  swap:'M4 8h16l-4-4 M20 16H4l4 4', monitor:'M4 4h16q2 0 2 2v10H2V6q0-2 2-2 M12 16v4 M8 20h8',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 4 3q-1 0-1 2 M12 17h.01',
@@ -20,7 +21,7 @@ let latest,closed=false,waiting=false,page='files',filter='all',busy=false,abort
 let shared,client,check,token,miss=0
 const enc=new TextEncoder,dec=new TextDecoder,hex=buf=>Array.from(buf,n=>n.toString(16).padStart(2,'0')).join(''),unhex=s=>new Uint8Array(s.match(/../g).map(k=>parseInt(k,16)))
 const frag=location.hash.slice(1)
-history.replaceState(null,'',location.pathname)
+if(!harmony)history.replaceState(null,'',location.pathname)
 function toast(s){txt('toast',s);show('toast');clearTimeout(flash);flash=setTimeout(()=>show('toast',false),3800)}
 function failure(e){toast(e.message||String(e))}
 function bind(id,fn){$(id).onclick=async()=>{try{await fn()}catch(e){failure(e)}}}
@@ -32,7 +33,7 @@ function ask(title,body,label){
  })
 }
 function end(message){
- closed=true;latest=null;sessionStorage.clear();shown='';if(slideURL)URL.revokeObjectURL(slideURL);if(picture)URL.revokeObjectURL(picture);show('grid',false);show('warning',false);show('stage',false);show('welcome');show('join',false);show('exit',false)
+ closed=true;latest=null;if(!harmony)sessionStorage.clear();shown='';if(slideURL)URL.revokeObjectURL(slideURL);if(picture)URL.revokeObjectURL(picture);show('grid',false);show('warning',false);show('stage',false);show('welcome');show('join',false);show('exit',false)
  txt('greet','连接已结束');txt('hello',message);txt('verify','');badge('已断开');$('frame').removeAttribute('src');$('items').replaceChildren()
 }
 function badge(s,live=false){txt('status',s);$('status').classList.toggle('live',live)}
@@ -51,7 +52,7 @@ async function api(op,opts={},data=new Uint8Array()){
  }
  const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),op==='state'||op==='frame'?8000:60000)
  let res,buf
- try{res=await fetch('/api',{method:'POST',headers,body,signal:ac.signal,cache:'no-store',keepalive:op==='suspend'});buf=new Uint8Array(await res.arrayBuffer())}
+ try{if(harmony){const reply=await harmony.request(client,body);res=reply;buf=reply.bytes}else{res=await fetch('/api',{method:'POST',headers,body,signal:ac.signal,cache:'no-store',keepalive:op==='suspend'});buf=new Uint8Array(await res.arrayBuffer())}}
  catch(e){throw Error('连接中断，请检查 Wi-Fi 或热点')}
  finally{clearTimeout(timeout)}
  if(res.status===403||res.status===409){
@@ -148,7 +149,7 @@ function render(s){
   txt('pairTitle',ok?'已连接设备':p?'新连接请求':'连接手机')
   txt('path',s.dir)
   if(s.url){
-   txt('scanGuide',s.usb?'请在这台安卓手机的浏览器中输入下方地址，或扫码打开。保持数据线连接。':'用手机相机或浏览器扫码，或输入下方地址。')
+   txt('scanGuide',s.usb?'请在这台安卓手机的浏览器中输入下方地址，或扫码打开。保持数据线连接。':'用手机浏览器或近连鸿蒙版扫码，也可输入下方地址。')
    txt('netTag',s.usb?'USB 直连':s.kind==='bt'?'蓝牙 PAN':s.kind==='usb'||transport==='usb'?'USB 共享':'局域网')
    txt('stop','关闭当前连接')
   }else txt('netTag',transport==='bt'?'蓝牙 PAN':transport==='usb'?'数据线':'局域网')
@@ -214,9 +215,9 @@ async function job(fn){
  try{await fn()}catch(e){failure(e)}finally{busy=false;show('progress',false);await poll()}
 }
 bind('cancel',()=>{aborted=true;txt('task','正在取消…')})
-function upload(files){
+async function upload(files){
  if(!files.length)return
- job(async()=>{
+ await job(async()=>{
   for(const [index,f] of files.entries()){
    if(aborted)throw Error('已取消传输')
    const label=(index+1)+'/'+files.length+' · '+f.name
@@ -235,7 +236,7 @@ function upload(files){
   toast(pc?'已加入共享，手机可保存':'文件已保存到电脑收件箱')
  })
 }
-bind('drop',()=>$('picker').click())
+bind('drop',()=>harmony?!busy&&harmony.choose(upload):$('picker').click())
 $('picker').onchange=e=>{upload([...e.target.files]);e.target.value=''}
 $('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')}
 $('drop').ondragleave=()=>$('drop').classList.remove('over')
@@ -253,6 +254,10 @@ async function blob(v,onProgress,cancel){
 }
 function download(v){job(async()=>{
  progress(v.Name,0,v.Size)
+ if(harmony){
+  await harmony.save(v,offset=>api('get',{id:v.ID,offset}),n=>progress(v.Name,n,v.Size),()=>aborted)
+  toast('文件已保存');return
+ }
  const file=await blob(v,n=>progress(v.Name,n,v.Size),()=>aborted)
  const link=add(document.body,'a');link.href=URL.createObjectURL(file);link.download=v.Name;link.click();link.remove()
  setTimeout(()=>URL.revokeObjectURL(link.href),90000);toast('已交给浏览器保存，请查看下载列表')
@@ -314,11 +319,15 @@ async function loopFrame(){
   const {m,bytes}=await api('frame')
   if(streaming()){
    const url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}))
+   const decoded=new Image()
+   decoded.src=url
+   try{await decoded.decode()}catch(e){URL.revokeObjectURL(url);throw Error('主屏画面解码失败')}
+   if(!streaming()){URL.revokeObjectURL(url);return}
    $('frame').src=url;if(picture)URL.revokeObjectURL(picture);picture=url
    $('cursor').style.left=m.x*100+'%';$('cursor').style.top=m.y*100+'%'
   }
  }catch(e){if(streaming())txt('remoteInfo',e.message)}
- finally{setTimeout(()=>{stream=false;loopFrame()},latest?.slow?750:80)}
+ finally{setTimeout(()=>{stream=false;loopFrame()},latest?.slow?750:harmony?220:80)}
 }
 bind('pause',()=>{paused=!paused;txt('pause',paused?'恢复画面':'暂停画面');loopFrame()})
 let events=Promise.resolve()
@@ -355,13 +364,13 @@ $('frame').onclick=e=>{
 }
 function phoneName(){
  const ua=navigator.userAgent
- return /iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android 手机':'手机浏览器'
+ return harmony||/OpenHarmony|HarmonyOS/i.test(ua)?'HarmonyOS 设备':/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android 手机':'手机浏览器'
 }
 bind('join',async()=>{
  $('join').disabled=true
  try{
   const s=await api('join',{name:phoneName()})
-  waiting=true;sessionStorage.setItem('linked',mode);render(s)
+  waiting=true;if(!harmony)sessionStorage.setItem('linked',mode);render(s)
  }finally{$('join').disabled=false}
 })
 async function init(){
@@ -374,13 +383,14 @@ async function init(){
   sessionStorage.setItem('admin',token);await networks();await poll()
  }else{
   if(frag&&frag!==mode)return end('此二维码已过期，请扫描新的二维码。')
-  const saved=sessionStorage.getItem('phoneKey')
+  const saved=!harmony&&sessionStorage.getItem('phoneKey')
   const keys=saved?nacl.box.keyPair.fromSecretKey(unhex(saved)):nacl.box.keyPair()
-  sessionStorage.setItem('phoneKey',hex(keys.secretKey))
+  if(!harmony)sessionStorage.setItem('phoneKey',hex(keys.secretKey))
   client=hex(keys.publicKey);shared=nacl.box.before(unhex(mode),keys.secretKey)
   const k=nacl.hash(shared);check=String((k[0]*65536+k[1]*256+k[2])%1000000).padStart(6,'0')
-  txt('sendTitle','发送到电脑');txt('dropTitle','选择文件或照片');txt('dropSub','支持多选，发送时请保持页面在前台')
-  waiting=sessionStorage.getItem('linked')===mode
+  txt('sendTitle','发送到电脑');txt('dropTitle',harmony?'从系统文件中选择':'选择文件或照片');txt('dropSub','支持多选，发送时请保持页面在前台')
+  waiting=!harmony&&sessionStorage.getItem('linked')===mode
+  if(harmony)txt('foot','近连 · HarmonyOS  ｜  文件仅通过本地连接传输')
   if(waiting)await poll()
   else{badge('待配对');hello('仅连接你信任的电脑。发送请求后，请核对两端显示的配对数字。')}
  }
